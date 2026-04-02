@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Zap, ChevronDown, Cpu, Globe, Layers } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import heroBg from "@/assets/hero-bg.jpg";
-import ParticleField from "@/components/ParticleField";
+
 import TypewriterText from "@/components/TypewriterText";
 import AnimatedCounter from "@/components/AnimatedCounter";
 import PageLayout from "@/components/PageLayout";

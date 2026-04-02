@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import AnimatedSection from "@/components/AnimatedSection";
 import AnimatedCounter from "@/components/AnimatedCounter";
 import HolographicCard from "@/components/HolographicCard";

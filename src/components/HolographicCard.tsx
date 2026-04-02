@@ -7,7 +7,7 @@ interface HolographicCardProps {
   glowColor?: string;
 }
 
-export default function HolographicCard({ children, className = "", glowColor }: HolographicCardProps) {
+export default function HolographicCard({ children, className = "" }: HolographicCardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [mousePos, setMousePos] = useState({ x: 0.5, y: 0.5 });
 

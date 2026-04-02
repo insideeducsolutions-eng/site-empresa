@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import AnimatedSection from "@/components/AnimatedSection";
 import HolographicCard from "@/components/HolographicCard";
 import CircuitLines from "@/components/CircuitLines";
