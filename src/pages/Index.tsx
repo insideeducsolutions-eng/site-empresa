@@ -12,7 +12,7 @@ const Index = () => {
   return (
     <div className="relative">
       <Sidebar />
-      <main className="lg:ml-64">
+      <main className="lg:ml-[260px]">
         <HeroSection />
         <SobreSection />
         <PropositoSection />
