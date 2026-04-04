@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -16,10 +16,23 @@ const navItems = [
   { id: "/trabalhe-conosco", label: "Carreiras", icon: Briefcase },
 ];
 
+function useRealTime() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
+
 export default function SmartphoneSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const now = useRealTime();
+
+  const timeStr = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const dateStr = now.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
 
   const goTo = (path: string) => {
     navigate(path);
@@ -32,8 +45,9 @@ export default function SmartphoneSidebar() {
       <div className="relative px-4 pt-3 pb-2">
         <div className="mx-auto w-20 h-5 bg-black rounded-b-xl relative z-10" />
         <div className="flex items-center justify-between mt-1 px-2 text-[10px] text-primary/60">
-          <span className="font-mono">9:41</span>
+          <span className="font-mono">{timeStr}</span>
           <div className="flex items-center gap-1">
+            <span className="font-mono text-[9px]">{dateStr}</span>
             <Signal className="w-3 h-3" />
             <Wifi className="w-3 h-3" />
             <Battery className="w-3 h-3" />
@@ -45,7 +59,7 @@ export default function SmartphoneSidebar() {
       <div className="px-4 py-3 border-b border-primary/10">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg gradient-green flex items-center justify-center box-glow">
-            <span className="text-[10px] font-bold text-foreground">IE</span>
+            <Lightbulb className="w-4 h-4 text-foreground" />
           </div>
           <div>
             <h2 className="text-sm font-heading font-bold leading-none">
@@ -113,21 +127,15 @@ export default function SmartphoneSidebar() {
       {/* Desktop - Smartphone shaped sidebar */}
       <aside className="hidden lg:flex fixed left-6 top-1/2 -translate-y-1/2 z-40 flex-col">
         <div className="relative">
-          {/* Phone frame */}
           <div className="w-[220px] bg-gradient-to-b from-[hsl(210,60%,8%)] to-[hsl(210,60%,5%)] rounded-[2.5rem] border-2 border-primary/20 shadow-[0_0_40px_hsl(140,62%,40%/0.15),0_0_80px_hsl(140,62%,40%/0.05)] overflow-hidden">
-            {/* Side buttons */}
             <div className="absolute -left-[3px] top-24 w-[3px] h-8 rounded-l bg-primary/30" />
             <div className="absolute -left-[3px] top-36 w-[3px] h-12 rounded-l bg-primary/30" />
             <div className="absolute -left-[3px] top-52 w-[3px] h-12 rounded-l bg-primary/30" />
             <div className="absolute -right-[3px] top-32 w-[3px] h-16 rounded-r bg-primary/30" />
-
-            {/* Screen content */}
             <div className="m-[3px] rounded-[2.3rem] overflow-hidden bg-background/95 backdrop-blur-xl" style={{ height: "560px" }}>
               <PhoneContent />
             </div>
           </div>
-
-          {/* Glow effect behind phone */}
           <div className="absolute inset-0 -z-10 rounded-[2.5rem] bg-primary/5 blur-xl scale-110" />
         </div>
       </aside>
@@ -159,7 +167,6 @@ export default function SmartphoneSidebar() {
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
               className="lg:hidden fixed left-4 top-4 bottom-4 z-50 w-[260px]"
             >
-              {/* Phone frame for mobile */}
               <div className="h-full bg-gradient-to-b from-[hsl(210,60%,8%)] to-[hsl(210,60%,5%)] rounded-[2rem] border-2 border-primary/20 shadow-[0_0_40px_hsl(140,62%,40%/0.2)] overflow-hidden">
                 <button
                   onClick={() => setMobileOpen(false)}

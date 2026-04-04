@@ -39,14 +39,13 @@ export default function PropositoPage() {
               const Icon = v.icon;
               return (
                 <AnimatedSection key={v.title} delay={i * 0.15}>
-                  <HolographicCard>
-                    <div className="p-8">
+                  <HolographicCard className="h-full">
+                    <div className="p-8 flex flex-col h-full min-h-[280px]">
                       <div className="w-14 h-14 rounded-xl gradient-green flex items-center justify-center mb-6 group-hover:box-glow transition-all duration-500">
                         <Icon className="w-7 h-7 text-foreground" />
                       </div>
                       <h3 className="text-xl font-heading font-bold mb-3">{v.title}</h3>
-                      <p className="text-muted-foreground leading-relaxed">{v.text}</p>
-                      {/* Decorative line */}
+                      <p className="text-muted-foreground leading-relaxed flex-1">{v.text}</p>
                       <div className="mt-6 h-px bg-gradient-to-r from-primary/30 to-transparent" />
                       <div className="mt-2 text-[10px] font-mono text-primary/40 uppercase">module_{i + 1}.loaded</div>
                     </div>
