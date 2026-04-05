@@ -17,7 +17,7 @@ const solutions = [
 export default function SolucoesPage() {
   return (
     <PageLayout>
-      <section className="min-h-screen py-28 px-6 relative overflow-hidden">
+      <section className="min-h-screen py-20 lg:py-24 px-4 sm:px-6 relative overflow-hidden">
         <CircuitLines />
 
         <div className="relative z-10 max-w-6xl mx-auto">

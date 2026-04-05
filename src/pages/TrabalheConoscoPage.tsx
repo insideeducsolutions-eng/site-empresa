@@ -79,7 +79,7 @@ export default function TrabalheConoscoPage() {
 
   return (
     <PageLayout>
-      <section className="min-h-screen py-28 px-6 relative overflow-hidden">
+      <section className="min-h-screen py-20 lg:py-24 px-4 sm:px-6 relative overflow-hidden">
         <CircuitLines />
 
         <div className="relative z-10 max-w-3xl mx-auto w-full">
@@ -141,7 +141,7 @@ export default function TrabalheConoscoPage() {
                 {/* Terminal header */}
                 <div className="flex items-center gap-2 px-4 py-3 bg-muted/20 rounded-t-2xl border border-b-0 border-border/50">
                   <Terminal className="w-4 h-4 text-primary" />
-                  <span className="text-xs font-mono text-muted-foreground">carreiras@insideeduc ~ $</span>
+                  <span className="text-xs font-mono text-muted-foreground">carreiras@insideeduc.solutions ~ $</span>
                   <div className="flex gap-1.5 ml-auto">
                     <div className="w-3 h-3 rounded-full bg-destructive/40" />
                     <div className="w-3 h-3 rounded-full bg-yellow-400/40" />

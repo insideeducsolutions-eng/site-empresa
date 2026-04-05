@@ -6,9 +6,9 @@ import { MapPin, Phone, Mail as MailIcon, Clock, ArrowRight } from "lucide-react
 import { useNavigate } from "react-router-dom";
 
 const info = [
-  { icon: MapPin, label: "Endereço", value: "São Paulo, SP - Brasil", code: "LOC_01" },
-  { icon: Phone, label: "Telefone", value: "+55 (11) 9999-9999", code: "TEL_01" },
-  { icon: MailIcon, label: "Email", value: "contato@insideeduc.com.br", code: "MAIL_01" },
+  { icon: MapPin, label: "Endereço", value: "Natal, RN - Brasil", code: "LOC_01" },
+  { icon: Phone, label: "Telefone", value: "(84) 99991-7871", code: "TEL_01" },
+  { icon: MailIcon, label: "Email", value: "insideeduc.solutions@gmail.com", code: "MAIL_01" },
   { icon: Clock, label: "Horário", value: "Seg-Sex: 9h - 18h", code: "TIME_01" },
 ];
 
@@ -17,7 +17,7 @@ export default function ContatosPage() {
 
   return (
     <PageLayout>
-      <section className="min-h-screen py-28 px-6 relative overflow-hidden">
+      <section className="min-h-screen py-20 lg:py-24 px-4 sm:px-6 relative overflow-hidden">
         <CircuitLines />
 
         <div className="relative z-10 max-w-6xl mx-auto">
