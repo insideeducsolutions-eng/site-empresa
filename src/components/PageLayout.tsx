@@ -24,7 +24,7 @@ export default function PageLayout({ children }: PageLayoutProps) {
         />
       </div>
 
-      <main className="lg:ml-[240px] xl:lg:ml-[260px] relative z-10 flex-1">
+      <main className="lg:ml-[240px] xl:ml-[260px] relative z-10 flex-1">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
