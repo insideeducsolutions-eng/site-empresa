@@ -3,9 +3,9 @@ import AnimatedSection from "../AnimatedSection";
 import { MapPin, Phone, Mail as MailIcon, Clock } from "lucide-react";
 
 const info = [
-  { icon: MapPin, label: "Endereço", value: "São Paulo, SP - Brasil" },
-  { icon: Phone, label: "Telefone", value: "+55 (11) 9999-9999" },
-  { icon: MailIcon, label: "Email", value: "contato@insideeduc.com.br" },
+  { icon: MapPin, label: "Endereço", value: "Natal, RN - Brasil" },
+  { icon: Phone, label: "Telefone", value: "(84) 99991-7871" },
+  { icon: MailIcon, label: "Email", value: "insideeduc.solutions@gmail.com" },
   { icon: Clock, label: "Horário", value: "Seg-Sex: 9h - 18h" },
 ];
 
