@@ -35,7 +35,7 @@ export default function PageLayout({ children }: PageLayoutProps) {
         </motion.div>
       </main>
 
-      <div className="lg:ml-[240px] xl:lg:ml-[260px]">
+      <div className="lg:ml-[240px] xl:ml-[260px]">
         <Footer />
       </div>
     </div>
