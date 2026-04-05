@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Home, Info, Target, Lightbulb, FolderOpen, Mail, MessageSquare, Briefcase, Menu, ChevronLeft, ChevronRight, Wifi, Battery, Signal,
+  Home, Info, Target, Lightbulb, FolderOpen, Mail, MessageSquare, Briefcase, Menu, ChevronLeft, Wifi, Battery, Signal,
   Instagram, Linkedin, Phone, Mail as MailIcon
 } from "lucide-react";
 
