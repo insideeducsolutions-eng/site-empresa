@@ -48,7 +48,7 @@ export default function HomePage() {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/40 bg-primary/10 backdrop-blur-sm mb-8"
           >
             <Zap className="w-4 h-4 text-primary animate-pulse" />
-            <span className="text-sm font-semibold text-primary tracking-wide font-mono">EDUCAÇÃO DO FUTURO</span>
+            <span className="text-sm font-semibold text-primary tracking-wide font-mono">SOLUÇÕES EDUCACIONAIS</span>
           </motion.div>
 
           <motion.h1
