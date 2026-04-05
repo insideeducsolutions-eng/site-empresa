@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Home, Info, Target, Lightbulb, FolderOpen, Mail, MessageSquare, Briefcase, Menu, X, Wifi, Battery, Signal,
+  Home, Info, Target, Lightbulb, FolderOpen, Mail, MessageSquare, Briefcase, Menu, ChevronLeft, Wifi, Battery, Signal,
   Instagram, Linkedin, Phone, Mail as MailIcon
 } from "lucide-react";
 
@@ -193,17 +193,18 @@ export default function SmartphoneSidebar() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="lg:hidden fixed left-4 top-4 bottom-4 z-50 w-[240px] max-w-[calc(100vw-2rem)]"
+              className="lg:hidden fixed left-4 top-1/2 -translate-y-1/2 z-50 w-[240px] max-w-[calc(100vw-2rem)]"
             >
-              <div className="h-full bg-gradient-to-b from-[hsl(210,60%,8%)] to-[hsl(210,60%,5%)] rounded-[2rem] border-2 border-primary/20 shadow-[0_0_40px_hsl(140,62%,40%/0.2)] overflow-hidden">
+              <div className="h-auto max-h-[calc(100vh-4rem)] bg-gradient-to-b from-[hsl(210,60%,8%)] to-[hsl(210,60%,5%)] rounded-[2rem] border-2 border-primary/20 shadow-[0_0_40px_hsl(140,62%,40%/0.2)] overflow-hidden">
+                {/* Arrow to close */}
                 <button
                   onClick={() => setMobileOpen(false)}
-                  className="absolute top-6 right-4 z-10 p-2 rounded-lg hover:bg-muted/30 transition-colors"
+                  className="absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-8 h-16 rounded-r-xl bg-primary/20 border border-primary/30 border-l-0 flex items-center justify-center hover:bg-primary/30 transition-colors"
                   aria-label="Fechar menu"
                 >
-                  <X className="w-5 h-5 text-muted-foreground" />
+                  <ChevronLeft className="w-5 h-5 text-primary" />
                 </button>
-                <div className="h-full m-[3px] rounded-[1.8rem] overflow-hidden bg-background/95 backdrop-blur-xl flex flex-col">
+                <div className="m-[3px] rounded-[1.8rem] overflow-hidden bg-background/95 backdrop-blur-xl flex flex-col" style={{ height: "min(520px, calc(100vh - 6rem))" }}>
                   <PhoneContent />
                   {/* Social links in mobile */}
                   <div className="flex items-center justify-center gap-3 pb-4 px-3">
