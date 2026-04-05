@@ -204,7 +204,7 @@ export default function SmartphoneSidebar() {
                 >
                   <ChevronLeft className="w-5 h-5 text-primary" />
                 </button>
-                <div className="h-full m-[3px] rounded-[1.8rem] overflow-hidden bg-background/95 backdrop-blur-xl flex flex-col">
+                <div className="m-[3px] rounded-[1.8rem] overflow-hidden bg-background/95 backdrop-blur-xl flex flex-col" style={{ height: "min(520px, calc(100vh - 6rem))" }}>
                   <PhoneContent />
                   {/* Social links in mobile */}
                   <div className="flex items-center justify-center gap-3 pb-4 px-3">
