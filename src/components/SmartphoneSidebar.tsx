@@ -243,7 +243,7 @@ export default function SmartphoneSidebar() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="lg:hidden fixed left-4 top-1/2 -translate-y-1/2 z-50"
+              className="lg:hidden fixed left-0 top-0 bottom-0 z-50 flex items-center pl-4"
             >
               <div className="relative">
                 {/* Phone shell */}
