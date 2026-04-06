@@ -245,7 +245,7 @@ export default function SmartphoneSidebar() {
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
               className="lg:hidden fixed left-0 top-0 bottom-0 z-50 flex items-center pl-4"
             >
-              <div className="relative">
+              <div className="flex flex-col items-center gap-3">
                 {/* Phone shell */}
                 <div className="w-[220px] bg-gradient-to-b from-[hsl(210,60%,8%)] to-[hsl(210,60%,5%)] rounded-[2rem] border-2 border-primary/20 shadow-[0_0_40px_hsl(140,62%,40%/0.2)] overflow-hidden">
                   <div className="absolute -left-[3px] top-20 w-[3px] h-6 rounded-l bg-primary/30" />
