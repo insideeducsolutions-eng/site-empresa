@@ -35,6 +35,7 @@ function useRealTime() {
 
 export default function SmartphoneSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [booted, setBooted] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const now = useRealTime();
@@ -42,10 +43,51 @@ export default function SmartphoneSidebar() {
   const timeStr = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   const dateStr = now.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
 
+  // Boot animation on first load
+  useEffect(() => {
+    const timer = setTimeout(() => setBooted(true), 2200);
+    return () => clearTimeout(timer);
+  }, []);
+
   const goTo = (path: string) => {
     navigate(path);
     setMobileOpen(false);
   };
+
+  const BootScreen = () => (
+    <motion.div
+      initial={{ opacity: 1 }}
+      animate={{ opacity: 0 }}
+      transition={{ duration: 0.5, delay: 1.8 }}
+      className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-background rounded-[1.8rem]"
+    >
+      <motion.div
+        initial={{ scale: 0, opacity: 0 }}
+        animate={{ scale: [0, 1.2, 1], opacity: 1 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+        className="w-16 h-16 rounded-2xl gradient-green flex items-center justify-center box-glow mb-4"
+      >
+        <Lightbulb className="w-8 h-8 text-foreground" />
+      </motion.div>
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.6, duration: 0.5 }}
+        className="text-center"
+      >
+        <h2 className="text-sm font-heading font-bold">
+          <span className="text-primary">Inside</span> Educ
+        </h2>
+        <p className="text-[9px] text-muted-foreground mt-1">Soluções Educacionais</p>
+      </motion.div>
+      <motion.div
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: 1 }}
+        transition={{ delay: 1, duration: 0.8 }}
+        className="mt-6 w-20 h-0.5 rounded-full bg-primary/40 origin-left"
+      />
+    </motion.div>
+  );
 
   const PhoneContent = () => (
     <div className="flex flex-col h-full">
@@ -60,7 +102,6 @@ export default function SmartphoneSidebar() {
             <Battery className="w-2.5 h-2.5" />
           </div>
         </div>
-        {/* Centered date */}
         <div className="text-center text-[9px] font-mono text-primary/50 mt-0.5">{dateStr}</div>
       </div>
 
@@ -141,7 +182,8 @@ export default function SmartphoneSidebar() {
             <div className="absolute -left-[3px] top-28 w-[3px] h-10 rounded-l bg-primary/30" />
             <div className="absolute -left-[3px] top-40 w-[3px] h-10 rounded-l bg-primary/30" />
             <div className="absolute -right-[3px] top-28 w-[3px] h-14 rounded-r bg-primary/30" />
-            <div className="m-[3px] rounded-[1.8rem] overflow-hidden bg-background/95 backdrop-blur-xl" style={{ height: "min(520px, calc(100vh - 160px))" }}>
+            <div className="relative m-[3px] rounded-[1.8rem] overflow-hidden bg-background/95 backdrop-blur-xl" style={{ height: "min(520px, calc(100vh - 160px))" }}>
+              {!booted && <BootScreen />}
               <PhoneContent />
             </div>
           </div>
@@ -168,16 +210,24 @@ export default function SmartphoneSidebar() {
         </div>
       </aside>
 
-      {/* Mobile hamburger */}
-      <button
-        onClick={() => setMobileOpen(true)}
-        className="lg:hidden fixed top-5 left-5 z-50 p-3 rounded-xl bg-card/90 backdrop-blur-sm border border-border/50 box-glow transition-all hover:scale-105"
-        aria-label="Abrir menu"
-      >
-        <Menu className="w-5 h-5 text-primary" />
-      </button>
+      {/* Mobile/Tablet hamburger - arrow toggle */}
+      <AnimatePresence>
+        {!mobileOpen && (
+          <motion.button
+            initial={{ x: -60 }}
+            animate={{ x: 0 }}
+            exit={{ x: -60 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            onClick={() => setMobileOpen(true)}
+            className="lg:hidden fixed top-5 left-5 z-50 p-3 rounded-xl bg-card/90 backdrop-blur-sm border border-border/50 box-glow transition-all hover:scale-105"
+            aria-label="Abrir menu"
+          >
+            <Menu className="w-5 h-5 text-primary" />
+          </motion.button>
+        )}
+      </AnimatePresence>
 
-      {/* Mobile overlay */}
+      {/* Mobile/Tablet overlay */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -193,37 +243,45 @@ export default function SmartphoneSidebar() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="lg:hidden fixed left-4 top-1/2 -translate-y-1/2 z-50 w-[240px] max-w-[calc(100vw-2rem)]"
+              className="lg:hidden fixed left-0 top-0 bottom-0 z-50 flex items-center pl-4"
             >
-              <div className="h-auto max-h-[calc(100vh-4rem)] bg-gradient-to-b from-[hsl(210,60%,8%)] to-[hsl(210,60%,5%)] rounded-[2rem] border-2 border-primary/20 shadow-[0_0_40px_hsl(140,62%,40%/0.2)] overflow-hidden">
-                {/* Arrow to close */}
-                <button
-                  onClick={() => setMobileOpen(false)}
-                  className="absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-8 h-16 rounded-r-xl bg-primary/20 border border-primary/30 border-l-0 flex items-center justify-center hover:bg-primary/30 transition-colors"
-                  aria-label="Fechar menu"
-                >
-                  <ChevronLeft className="w-5 h-5 text-primary" />
-                </button>
-                <div className="m-[3px] rounded-[1.8rem] overflow-hidden bg-background/95 backdrop-blur-xl flex flex-col" style={{ height: "min(520px, calc(100vh - 6rem))" }}>
-                  <PhoneContent />
-                  {/* Social links in mobile */}
-                  <div className="flex items-center justify-center gap-3 pb-4 px-3">
-                    {socialLinks.map((s) => {
-                      const Icon = s.icon;
-                      return (
-                        <a
-                          key={s.label}
-                          href={s.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={s.label}
-                          className="w-8 h-8 rounded-lg border border-border/40 bg-muted/20 flex items-center justify-center text-muted-foreground hover:text-primary transition-all"
-                        >
-                          <Icon className="w-3.5 h-3.5" />
-                        </a>
-                      );
-                    })}
+              <div className="flex flex-col items-center gap-3">
+                <div className="relative">
+                  {/* Phone shell */}
+                  <div className="w-[220px] bg-gradient-to-b from-[hsl(210,60%,8%)] to-[hsl(210,60%,5%)] rounded-[2rem] border-2 border-primary/20 shadow-[0_0_40px_hsl(140,62%,40%/0.2)] overflow-hidden">
+                    <div className="absolute -left-[3px] top-20 w-[3px] h-6 rounded-l bg-primary/30" />
+                    <div className="absolute -left-[3px] top-28 w-[3px] h-10 rounded-l bg-primary/30" />
+                    <div className="absolute -right-[3px] top-28 w-[3px] h-14 rounded-r bg-primary/30" />
+                    <div className="m-[3px] rounded-[1.8rem] overflow-hidden bg-background/95 backdrop-blur-xl" style={{ height: "min(480px, calc(100vh - 160px))" }}>
+                      <PhoneContent />
+                    </div>
                   </div>
+                  {/* Arrow to close */}
+                  <button
+                    onClick={() => setMobileOpen(false)}
+                    className="absolute -right-5 top-1/2 -translate-y-1/2 z-10 w-10 h-16 rounded-r-xl bg-primary/20 border border-primary/30 border-l-0 flex items-center justify-center hover:bg-primary/30 transition-colors"
+                    aria-label="Fechar menu"
+                  >
+                    <ChevronLeft className="w-5 h-5 text-primary" />
+                  </button>
+                </div>
+                {/* Social links */}
+                <div className="flex items-center gap-2">
+                  {socialLinks.map((s) => {
+                    const Icon = s.icon;
+                    return (
+                      <a
+                        key={s.label}
+                        href={s.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={s.label}
+                        className="w-8 h-8 rounded-lg border border-border/40 bg-background/80 flex items-center justify-center text-muted-foreground hover:text-primary transition-all"
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                      </a>
+                    );
+                  })}
                 </div>
               </div>
             </motion.aside>
