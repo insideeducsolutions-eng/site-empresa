@@ -1,6 +1,6 @@
 import { Instagram, Linkedin, Phone, Mail, Lightbulb, MapPin, Clock, ArrowUpRight, MessageCircle, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+
 
 const socials = [
   { icon: Instagram, href: "https://www.instagram.com/insideeduc?igsh=MW00N2tvNjFndGozdw==", label: "Instagram", color: "hover:bg-gradient-to-br hover:from-[#f09433] hover:via-[#e6683c] hover:to-[#bc1888] hover:text-white" },
