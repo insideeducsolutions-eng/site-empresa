@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import AnimatedSection from "@/components/AnimatedSection";
 import CircuitLines from "@/components/CircuitLines";
 import PageLayout from "@/components/PageLayout";
-import { Send, CheckCircle, Sparkles, Terminal, CalendarDays, ExternalLink } from "lucide-react";
+import { Send, CheckCircle, Terminal, CalendarDays, ExternalLink, ArrowLeft } from "lucide-react";
 
 const schema = z.object({
   nome: z.string().trim().min(1, "Nome é obrigatório").max(100),
@@ -22,6 +22,7 @@ export default function FalarConoscoPage() {
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
   const [submitted, setSubmitted] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [waUrl, setWaUrl] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,16 +37,28 @@ export default function FalarConoscoPage() {
       return;
     }
     setErrors({});
+    
+    // Formatação estruturada em texto simulando um documento
+    const phoneNumber = "5584999917871";
+    const textoMensagem = `*FICHA DE CONTATO - INSIDE EDUC* 📄\n\n*👤 Nome:* ${form.nome}\n*📧 E-mail:* ${form.email}\n*📌 Assunto:* ${form.assunto}\n\n*💬 Mensagem:*\n${form.mensagem}`;
+    const generatedUrl = `https://api.whatsapp.com/send?phone=${phoneNumber}&text=${encodeURIComponent(textoMensagem)}`;
+    
+    setWaUrl(generatedUrl);
     setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setForm({ nome: "", email: "", assunto: "", mensagem: "" });
-    }, 3000);
+
+    // Disparo automático para o WhatsApp
+    const link = document.createElement("a");
+    link.href = generatedUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const fields: { key: keyof FormData; placeholder: string; type?: string; label: string }[] = [
     { key: "nome", placeholder: "Seu nome completo", label: "NOME" },
-    { key: "email", placeholder: "Seu email", type: "email", label: "EMAIL" },
+    { key: "email", placeholder: "Seu email", type: "email", label: "E-MAIL" },
     { key: "assunto", placeholder: "Assunto da mensagem", label: "ASSUNTO" },
   ];
 
@@ -57,20 +70,16 @@ export default function FalarConoscoPage() {
         <div className="relative z-10 max-w-4xl mx-auto">
           <AnimatedSection>
             <div className="text-center mb-12">
-              <span className="inline-block text-xs font-bold text-primary uppercase tracking-[0.2em] mb-4 px-3 py-1 rounded-full border border-primary/30 bg-primary/10 font-mono">
-                // MENSAGEM
-              </span>
               <h1 className="text-3xl sm:text-5xl font-heading font-bold mb-4">
-                Falar <span className="text-primary text-glow">Conosco</span>
+                Fale <span className="text-primary text-glow">Conosco</span>
               </h1>
               <p className="text-muted-foreground">
-                Envie sua mensagem ou agende uma reunião diretamente conosco.
+                Envie sua mensagem ou agende uma reunião
               </p>
             </div>
           </AnimatedSection>
 
           <div className="grid lg:grid-cols-5 gap-8">
-            {/* Form - 3 cols */}
             <div className="lg:col-span-3">
               <AnimatedSection delay={0.2}>
                 {submitted ? (
@@ -82,15 +91,33 @@ export default function FalarConoscoPage() {
                     <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", delay: 0.2 }}>
                       <CheckCircle className="w-20 h-20 text-primary mx-auto mb-6" />
                     </motion.div>
-                    <h3 className="text-2xl font-heading font-bold mb-2">Mensagem enviada!</h3>
-                    <p className="text-muted-foreground">Entraremos em contato em breve.</p>
-                    <div className="mt-4 text-[10px] font-mono text-primary/40">STATUS: MSG_SENT_OK</div>
+                    <h3 className="text-2xl font-heading font-bold mb-2">Redirecionando...</h3>
+                    <p className="text-muted-foreground mb-6">O WhatsApp será aberto com seus dados estruturados.</p>
+                    
+                    <a 
+                      href={waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 w-full sm:w-auto rounded-xl bg-primary text-primary-foreground font-bold hover:bg-primary/90 transition-all box-glow mb-4"
+                    >
+                      Abrir WhatsApp <ExternalLink className="w-4 h-4" />
+                    </a>
+
+                    <div>
+                      <button 
+                        onClick={() => {
+                          setSubmitted(false);
+                          setForm({ nome: "", email: "", assunto: "", mensagem: "" });
+                        }}
+                        className="inline-flex items-center justify-center gap-2 text-xs font-mono text-muted-foreground hover:text-primary transition-colors mt-2"
+                      >
+                        <ArrowLeft className="w-3 h-3" /> VOLTAR
+                      </button>
+                    </div>
                   </motion.div>
                 ) : (
                   <div className="relative">
                     <div className="flex items-center gap-2 px-4 py-3 bg-muted/20 rounded-t-2xl border border-b-0 border-border/50">
-                      <Terminal className="w-4 h-4 text-primary" />
-                      <span className="text-xs font-mono text-muted-foreground">insideeduc.solutions ~ $</span>
                       <div className="flex gap-1.5 ml-auto">
                         <div className="w-3 h-3 rounded-full bg-destructive/40" />
                         <div className="w-3 h-3 rounded-full bg-yellow-400/40" />
@@ -124,6 +151,7 @@ export default function FalarConoscoPage() {
                           )}
                         </div>
                       ))}
+
                       <div>
                         <label className="text-[10px] font-mono text-primary/60 uppercase tracking-wider mb-1.5 block">MENSAGEM</label>
                         <textarea
@@ -147,13 +175,13 @@ export default function FalarConoscoPage() {
                           </motion.p>
                         )}
                       </div>
+
                       <button
                         type="submit"
                         className="group relative w-full flex items-center justify-center gap-3 px-6 py-4 rounded-xl gradient-green font-bold text-foreground transition-all duration-300 hover:scale-[1.02] box-glow hover:box-glow-strong overflow-hidden"
                       >
                         <span className="relative z-10 flex items-center gap-2 font-mono">
-                          <Sparkles className="w-4 h-4" />
-                          ENVIAR_MENSAGEM
+                          ENVIAR MENSAGEM
                           <Send className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                         </span>
                         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-foreground/10 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700" />
@@ -164,7 +192,6 @@ export default function FalarConoscoPage() {
               </AnimatedSection>
             </div>
 
-            {/* Schedule meeting - 2 cols */}
             <div className="lg:col-span-2">
               <AnimatedSection delay={0.4}>
                 <div className="gradient-card rounded-2xl border border-border/50 overflow-hidden h-full flex flex-col">
@@ -175,7 +202,6 @@ export default function FalarConoscoPage() {
                       </div>
                       <div>
                         <h3 className="text-lg font-heading font-bold">Agendar Reunião</h3>
-                        <p className="text-[10px] font-mono text-primary/50">GOOGLE_CALENDAR.LINK</p>
                       </div>
                     </div>
                     <p className="text-sm text-muted-foreground leading-relaxed">
@@ -228,9 +254,7 @@ export default function FalarConoscoPage() {
                       </span>
                     </a>
 
-                    <p className="text-[9px] font-mono text-primary/30 text-center mt-3">
-                      Powered by Google Calendar
-                    </p>
+                    
                   </div>
                 </div>
               </AnimatedSection>
