@@ -13,7 +13,7 @@ const navItems = [
   { id: "/solucoes", label: "Soluções", icon: Lightbulb },
   { id: "/projetos", label: "Projetos", icon: FolderOpen },
   { id: "/contatos", label: "Contatos", icon: Mail },
-  { id: "/falar-conosco", label: "Falar Conosco", icon: MessageSquare },
+  { id: "/falar-conosco", label: "Fale Conosco", icon: MessageSquare },
   { id: "/trabalhe-conosco", label: "Carreiras", icon: Briefcase },
 ];
 

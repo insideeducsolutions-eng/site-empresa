@@ -139,15 +139,6 @@ export default function HomePage() {
         <div className="absolute bottom-8 right-8 w-16 h-16 border-r-2 border-b-2 border-primary/30 rounded-br-lg" />
 
         <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/40 bg-primary/10 backdrop-blur-sm mb-8"
-          >
-            <Zap className="w-4 h-4 text-primary animate-pulse" />
-            <span className="text-sm font-semibold text-primary tracking-wide font-mono">SOLUÇÕES EDUCACIONAIS</span>
-          </motion.div>
 
           <motion.h1
             initial={{ opacity: 0, y: 40 }}

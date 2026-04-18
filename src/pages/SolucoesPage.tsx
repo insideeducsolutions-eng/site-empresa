@@ -24,7 +24,6 @@ const solutions = [
     title: "Plataformas EAD", 
     desc: "Ambientes virtuais de aprendizado personalizados, escaláveis e com gamificação integrada.", 
     longText: textoGenericoLongo,
-    status: "ACTIVE",
     features: ["Arquitetura escalável em nuvem", "Motor de gamificação nativo", "Métricas de engajamento em tempo real"]
   },
   { 
@@ -32,7 +31,6 @@ const solutions = [
     title: "Conteúdo Digital", 
     desc: "Produção de materiais interativos, vídeos e cursos gamificados de alta qualidade.", 
     longText: textoGenericoLongo,
-    status: "ACTIVE",
     features: ["Vídeos interativos com ramificação", "Design instrucional focado em retenção", "Material responsivo (Mobile-first)"]
   },
   { 
@@ -40,7 +38,6 @@ const solutions = [
     title: "Desenvolvimento", 
     desc: "Sistemas educacionais sob medida com tecnologia de ponta para sua instituição.", 
     longText: textoGenericoLongo,
-    status: "ACTIVE",
     features: ["Integração via API com ERPs educacionais", "Aplicações de alta performance", "Código limpo e sustentável"]
   },
   { 
@@ -48,7 +45,6 @@ const solutions = [
     title: "IA na Educação", 
     desc: "Inteligência artificial para aprendizado adaptativo e personalização em escala.", 
     longText: textoGenericoLongo,
-    status: "BETA",
     features: ["Algoritmos de aprendizado adaptativo", "Análise preditiva de evasão escolar", "Tutores virtuais inteligentes"]
   },
   { 
@@ -56,7 +52,6 @@ const solutions = [
     title: "Analytics", 
     desc: "Dashboards inteligentes com métricas de performance e predição de resultados.", 
     longText: textoGenericoLongo,
-    status: "ACTIVE",
     features: ["Dashboards gerenciais customizáveis", "Relatórios automatizados", "Cruzamento de dados acadêmicos e financeiros"]
   },
   { 
@@ -64,7 +59,6 @@ const solutions = [
     title: "Consultoria", 
     desc: "Planejamento estratégico completo para transformação digital educacional.", 
     longText: textoGenericoLongo,
-    status: "ACTIVE",
     features: ["Mapeamento de maturidade digital", "Desenho de arquitetura de soluções", "Treinamento de corpo docente"]
   },
 ];
@@ -133,13 +127,6 @@ export default function SolucoesPage() {
                           <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center group-hover:bg-primary/20 group-hover:box-glow transition-all duration-500">
                             <Icon className="w-6 h-6 text-primary" />
                           </div>
-                          <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded-full border ${
-                            s.status === "BETA" 
-                              ? "text-yellow-400 border-yellow-400/30 bg-yellow-400/10" 
-                              : "text-primary border-primary/30 bg-primary/10"
-                          }`}>
-                            {s.status}
-                          </span>
                         </div>
                         
                         <h3 className="text-lg font-heading font-bold mb-2 flex-shrink-0">{s.title}</h3>
@@ -216,13 +203,6 @@ export default function SolucoesPage() {
                         {selectedSolution.icon && <selectedSolution.icon className="w-8 h-8 text-primary" />}
                       </div>
                       <div>
-                        <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border mb-2 inline-block ${
-                          selectedSolution.status === "BETA" 
-                            ? "text-yellow-400 border-yellow-400/30 bg-yellow-400/10" 
-                            : "text-primary border-primary/30 bg-primary/10"
-                        }`}>
-                          STATUS: {selectedSolution.status}
-                        </span>
                         <h2 className="text-2xl sm:text-3xl font-heading font-bold text-glow">
                           {selectedSolution.title}
                         </h2>
