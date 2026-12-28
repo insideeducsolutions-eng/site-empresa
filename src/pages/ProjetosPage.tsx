@@ -9,7 +9,6 @@ import techProjetos from "@/assets/tech-projetos.jpg";
 
 import logoPMRN from "@/assets/policia militar rn.png";
 import logoUFRN from "@/assets/UFRN.png";
-import logoTJRN from "@/assets/tjrn.png";
 
 const projects = [
   { 
@@ -29,15 +28,6 @@ const projects = [
     desc: "Parceria estratégica com o pólo de tecnologia da UFRN para fomentar a inclusão e educação digital.", 
     expandedContent: "O projeto Conecta IMD é uma ponte entre o rigor acadêmico da Universidade Federal do Rio Grande do Norte e a aplicação prática no mercado. A Inside Educ colabora ativamente na estruturação de trilhas de aprendizado, promovendo a integração de novos talentos e democratizando o acesso ao conhecimento tecnológico produzido no Instituto Metrópole Digital.",
     logoComponent: <img src={logoUFRN} alt="UFRN" className="h-10 w-auto object-contain drop-shadow-md" />
-  },
-  { 
-    id: "tjrn",
-    title: "Projeto de Inclusão Digital do Tribunal de Justiça do RN", 
-    subtitle: "Tribunal de Justiça do Rio Grande do Norte",
-    tag: "CAPACITAÇÃO DIGITAL PARA O JUDICIÁRIO", 
-    desc: "Iniciativa conjunta para promover o letramento e a inclusão digital através do judiciário.", 
-    expandedContent: "Um projeto de forte impacto social desenvolvido em parceria com o TJRN. Nosso foco é capacitar cidadãos e servidores no uso proficiente de ferramentas digitais, reduzindo a exclusão tecnológica e facilitando o acesso da população aos serviços virtuais oferecidos pela justiça do Rio Grande do Norte.",
-    logoComponent: <img src={logoTJRN} alt="Tribunal de Justiça do RN" className="h-12 w-auto object-contain drop-shadow-md" />
   },
 ];
 
