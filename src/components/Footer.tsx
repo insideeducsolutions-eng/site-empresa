@@ -1,3 +1,4 @@
+import { CONTACT_MAILTO } from "@/lib/contact";
 import { Instagram, Linkedin, Phone, Mail, Lightbulb, MapPin, Clock, ArrowUpRight, MessageCircle, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -17,7 +18,7 @@ const quickLinks = [
   { label: "Soluções", to: "/solucoes" },
   { label: "Projetos", to: "/projetos" },
   { label: "Contatos", to: "/contatos" },
-  { label: "Falar Conosco", to: "/falar-conosco" },
+  { label: "Falar Conosco", to: CONTACT_MAILTO },
   { label: "Carreiras", to: "/trabalhe-conosco" },
 ];
 
@@ -145,7 +146,7 @@ export default function Footer() {
               Tem um projeto educacional em mente? Entre em contato e vamos transformar ideias em soluções inovadoras.
             </p>
             <Link
-              to="/falar-conosco"
+              to={CONTACT_MAILTO}
               className="group inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[hsl(140,62%,40%)] to-[hsl(140,62%,30%)] text-white font-bold text-sm shadow-lg shadow-[hsl(140,62%,40%)/0.3] hover:shadow-xl hover:shadow-[hsl(140,62%,40%)/0.4] hover:scale-105 transition-all duration-300"
             >
               <Mail className="w-4 h-4" />

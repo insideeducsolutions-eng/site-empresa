@@ -1,3 +1,4 @@
+import { CONTACT_MAILTO } from "@/lib/contact";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, Zap, ChevronDown, Cpu, Globe, Layers, Lightbulb, BookOpen, BrainCircuit, Rocket, GraduationCap, Code2, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -146,7 +147,6 @@ export default function HomePage() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-4xl sm:text-6xl lg:text-8xl font-heading font-bold leading-[1.05] mb-6"
           >
-            Transformando a<br />
             <TypewriterText />
           </motion.h1>
 
@@ -175,12 +175,12 @@ export default function HomePage() {
               </span>
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-foreground/10 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700" />
             </button>
-            <button
-              onClick={() => navigate("/falar-conosco")}
+            <a
+              href={CONTACT_MAILTO}
               className="inline-flex items-center gap-2 px-8 py-4 rounded-xl border-2 border-primary/40 font-bold text-primary backdrop-blur-sm transition-all duration-300 hover:bg-primary/10 hover:border-primary/60 hover:scale-105"
             >
               Fale conosco
-            </button>
+            </a>
           </motion.div>
 
           <motion.div

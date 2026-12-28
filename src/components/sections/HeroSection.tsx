@@ -1,3 +1,4 @@
+import { CONTACT_MAILTO } from "@/lib/contact";
 import { motion } from "framer-motion";
 import { ArrowRight, Zap, ChevronDown } from "lucide-react";
 import heroBg from "@/assets/hero-bg.jpg";
@@ -54,7 +55,6 @@ export default function HeroSection() {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="text-4xl sm:text-5xl lg:text-7xl font-heading font-bold leading-[1.1] mb-6"
         >
-          Transformando a<br />
           <TypewriterText />
         </motion.h1>
 
@@ -83,12 +83,12 @@ export default function HeroSection() {
             </span>
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-foreground/10 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700" />
           </button>
-          <button
-            onClick={() => document.getElementById("falar-conosco")?.scrollIntoView({ behavior: "smooth" })}
+          <a
+            href={CONTACT_MAILTO}
             className="inline-flex items-center gap-2 px-8 py-4 rounded-xl border-2 border-primary/40 font-bold text-primary backdrop-blur-sm transition-all duration-300 hover:bg-primary/10 hover:border-primary/60 hover:scale-105"
           >
             Fale conosco
-          </button>
+          </a>
         </motion.div>
 
         {/* Stats bar */}

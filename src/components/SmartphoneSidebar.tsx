@@ -1,10 +1,13 @@
+import { CONTACT_MAILTO } from "@/lib/contact";
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Home, Info, Target, Lightbulb, FolderOpen, Mail, MessageSquare, Briefcase, Menu, ChevronLeft, Wifi, Battery, Signal,
   Instagram, Linkedin, MessageCircle
 } from "lucide-react";
+
+const MotionLink = motion.create(Link);
 
 const navItems = [
   { id: "/", label: "Home", icon: Home },
@@ -13,7 +16,7 @@ const navItems = [
   { id: "/solucoes", label: "Soluções", icon: Lightbulb },
   { id: "/projetos", label: "Projetos", icon: FolderOpen },
   { id: "/contatos", label: "Contatos", icon: Mail },
-  { id: "/falar-conosco", label: "Fale Conosco", icon: MessageSquare },
+  { id: CONTACT_MAILTO, label: "Fale Conosco", icon: MessageSquare },
   { id: "/trabalhe-conosco", label: "Carreiras", icon: Briefcase },
 ];
 
@@ -35,17 +38,11 @@ function useRealTime() {
 
 export default function SmartphoneSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const navigate = useNavigate();
   const location = useLocation();
   const now = useRealTime();
 
   const timeStr = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   const dateStr = now.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
-
-  const goTo = (path: string) => {
-    navigate(path);
-    setMobileOpen(false);
-  };
 
   const PhoneContent = () => (
     <div className="flex flex-col h-full">
@@ -86,9 +83,10 @@ export default function SmartphoneSidebar() {
             const Icon = item.icon;
             const isActive = location.pathname === item.id;
             return (
-              <motion.button
+              <MotionLink
                 key={item.id}
-                onClick={() => goTo(item.id)}
+                to={item.id}
+                onClick={() => setMobileOpen(false)}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 className={`relative flex flex-col items-center gap-1.5 rounded-xl p-3 text-xs font-medium transition-all duration-300 ${
@@ -117,7 +115,7 @@ export default function SmartphoneSidebar() {
                     className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full gradient-green box-glow"
                   />
                 )}
-              </motion.button>
+              </MotionLink>
             );
           })}
         </div>
