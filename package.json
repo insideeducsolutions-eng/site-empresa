@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:pages": "vite build --base=/site-empresa/ --outDir docs && node scripts/pages.mjs",
+    "build:pages": "vite build --base=/ --outDir docs && node scripts/pages.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
