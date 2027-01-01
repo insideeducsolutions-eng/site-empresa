@@ -1,94 +1,203 @@
-import { CONTACT_MAILTO } from "@/lib/contact";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, Zap, ChevronDown, Cpu, Globe, Layers, Lightbulb, BookOpen, BrainCircuit, Rocket, GraduationCap, Code2, Sparkles } from "lucide-react";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import {
+  ArrowRight,
+  BookOpen,
+  BrainCircuit,
+  ChevronDown,
+  Code2,
+  Globe,
+  GraduationCap,
+  Lightbulb,
+  Rocket,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
+
 import heroBg from "@/assets/hero-bg.jpg";
 import sectionTech from "@/assets/section-tech.jpg";
 import sectionFuture from "@/assets/section-future.jpg";
 
 import TypewriterText from "@/components/TypewriterText";
-import AnimatedCounter from "@/components/AnimatedCounter";
 import PageLayout from "@/components/PageLayout";
 import CircuitLines from "@/components/CircuitLines";
 import AnimatedSection from "@/components/AnimatedSection";
+
+const smoothTransition = {
+  duration: 0.7,
+  ease: [0.22, 1, 0.36, 1] as const,
+};
+
+const hoverTransition = {
+  duration: 0.3,
+  ease: "easeOut" as const,
+};
+
+const cardTransition = {
+  type: "spring" as const,
+  stiffness: 280,
+  damping: 20,
+};
+
+// Mola sem rebote para suavizar o parallax em scrolls discretos (rodinha do mouse)
+const parallaxSpring = {
+  stiffness: 120,
+  damping: 28,
+  restDelta: 0.05,
+};
+
+// Máscaras radiais + lineares dissolvem as bordas retangulares das fotos no fundo da página
+const heroImageMask = {
+  maskImage:
+    "radial-gradient(ellipse 85% 75% at 50% 42%, black 20%, transparent 100%), linear-gradient(to bottom, black 0%, black 48%, transparent 96%)",
+  maskComposite: "intersect" as const,
+  WebkitMaskImage:
+    "radial-gradient(ellipse 85% 75% at 50% 42%, black 20%, transparent 100%), linear-gradient(to bottom, black 0%, black 48%, transparent 96%)",
+  WebkitMaskComposite: "source-in" as const,
+};
+
+const sectionImageMask = {
+  maskImage:
+    "radial-gradient(ellipse 82% 74% at 50% 50%, black 18%, transparent 96%), linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)",
+  maskComposite: "intersect" as const,
+  WebkitMaskImage:
+    "radial-gradient(ellipse 82% 74% at 50% 50%, black 18%, transparent 96%), linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)",
+  WebkitMaskComposite: "source-in" as const,
+};
 
 const features = [
   {
     icon: BrainCircuit,
     title: "Inteligência Artificial na Educação",
-    description: "Algoritmos adaptativos que personalizam a jornada de aprendizado de cada aluno em tempo real.",
+    description:
+      "Algoritmos adaptativos que personalizam a jornada de aprendizado de cada aluno em tempo real.",
   },
   {
     icon: Code2,
     title: "Plataformas Interativas",
-    description: "Ambientes digitais imersivos com gamificação, realidade aumentada e simulações práticas.",
+    description:
+      "Ambientes digitais imersivos com gamificação, realidade aumentada e simulações práticas.",
   },
   {
     icon: GraduationCap,
     title: "Metodologias Inovadoras",
-    description: "Aprendizado baseado em projetos reais, pensamento computacional e resolução de problemas.",
+    description:
+      "Aprendizado baseado em projetos reais, pensamento computacional e resolução de problemas.",
   },
   {
     icon: Rocket,
     title: "Preparação para o Futuro",
-    description: "Habilidades do século XXI: programação, análise de dados, liderança digital e criatividade.",
+    description:
+      "Habilidades do século XXI: programação, análise de dados, liderança digital e criatividade.",
   },
 ];
 
 const pillars = [
-  { icon: Lightbulb, label: "Inovação", text: "Soluções que desafiam o convencional e redefinem a educação." },
-  { icon: BookOpen, label: "Conhecimento", text: "Conteúdos de alta qualidade criados por especialistas do mercado." },
-  { icon: Globe, label: "Impacto Global", text: "Transformando comunidades através da democratização do ensino." },
+  {
+    icon: Lightbulb,
+    label: "Inovação",
+    text: "Soluções que desafiam o convencional e redefinem a educação.",
+  },
+  {
+    icon: BookOpen,
+    label: "Conhecimento",
+    text: "Conteúdos de alta qualidade criados por especialistas do mercado.",
+  },
+  {
+    icon: Globe,
+    label: "Impacto Global",
+    text: "Transformando comunidades através da democratização do ensino.",
+  },
 ];
 
-function BootOverlay() {
-  const [visible, setVisible] = useState(true);
+// Camada fixa (fora do parallax) que garante contraste para o texto e fusão contínua nas bordas
+function ImageAtmosphere({
+  variant = "standard",
+}: {
+  variant?: "hero" | "standard" | "future";
+}) {
+  return (
+    <div className="pointer-events-none absolute inset-0">
+      <div className="absolute inset-0 bg-background/60" />
+      <div
+        className={`absolute inset-0 bg-gradient-to-b ${
+          variant === "hero"
+            ? "from-background/40 via-background/50 to-background"
+            : "from-background/55 via-background/35 to-background/60"
+        }`}
+      />
 
-  useEffect(() => {
-    const timer = setTimeout(() => setVisible(false), 2800);
-    return () => clearTimeout(timer);
-  }, []);
+      <div
+        className={`absolute h-80 w-80 transform-gpu rounded-full bg-primary/15 blur-[120px] ${
+          variant === "hero"
+            ? "left-[10%] top-[15%]"
+            : "right-[8%] top-[10%]"
+        }`}
+      />
 
-  if (!visible) return null;
+      <div
+        className={`absolute h-72 w-72 transform-gpu rounded-full bg-[#00BF63]/10 blur-[120px] ${
+          variant === "future"
+            ? "bottom-[5%] left-[12%]"
+            : "bottom-[10%] right-[12%]"
+        }`}
+      />
 
+      {/* Fusão contínua nas 4 bordas para eliminar quebras entre seções */}
+      <div
+        className={`absolute inset-x-0 top-0 bg-gradient-to-b ${
+          variant === "hero"
+            ? "h-20 from-background/70 to-transparent"
+            : "h-24 from-background via-background/85 to-transparent sm:h-32"
+        }`}
+      />
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background via-background/85 to-transparent sm:h-32" />
+      <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-background via-background/70 to-transparent sm:w-44 lg:w-64" />
+      <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-background via-background/70 to-transparent sm:w-44 lg:w-64" />
+    </div>
+  );
+}
+
+function BootOverlay({ onComplete }: { onComplete: () => void }) {
   return (
     <motion.div
       initial={{ opacity: 1 }}
       animate={{ opacity: 0 }}
-      transition={{ duration: 0.6, delay: 2.2 }}
-      onAnimationComplete={() => setVisible(false)}
+      transition={{ duration: 0.6, delay: 2.2, ease: "easeInOut" }}
+      onAnimationComplete={onComplete}
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background"
     >
       <motion.div
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: [0, 1.3, 1], opacity: 1 }}
-        transition={{ duration: 0.9, ease: "easeOut" }}
-        className="w-24 h-24 rounded-3xl gradient-green flex items-center justify-center box-glow-strong mb-6"
+        initial={{ scale: 0.8, opacity: 0 }}
+        animate={{ scale: [0.8, 1.08, 1], opacity: 1 }}
+        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        className="mb-6 flex h-24 w-24 items-center justify-center rounded-3xl gradient-green box-glow-strong"
       >
-        <Lightbulb className="w-12 h-12 text-foreground" />
+        <Lightbulb className="h-12 w-12 text-foreground" />
       </motion.div>
+
       <motion.h1
-        initial={{ opacity: 0, y: 15 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7, duration: 0.5 }}
-        className="text-2xl sm:text-3xl font-heading font-bold text-center"
+        transition={{ delay: 0.5, ...smoothTransition }}
+        className="text-center text-2xl font-heading font-bold sm:text-3xl"
       >
         <span className="text-primary">Inside</span> Educ
       </motion.h1>
+
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1, duration: 0.5 }}
-        className="text-sm text-muted-foreground mt-2 font-mono"
+        transition={{ delay: 0.8, duration: 0.5 }}
+        className="mt-2 font-mono text-sm text-muted-foreground"
       >
         Soluções Educacionais
       </motion.p>
+
       <motion.div
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
-        transition={{ delay: 1.3, duration: 1 }}
-        className="mt-8 w-32 h-0.5 rounded-full bg-primary/50 origin-left"
+        transition={{ delay: 1.1, duration: 1, ease: "easeInOut" }}
+        className="mt-8 h-0.5 w-32 origin-left rounded-full bg-primary/50"
       />
     </motion.div>
   );
@@ -96,14 +205,40 @@ function BootOverlay() {
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const parallaxRef = useRef(null);
-  const { scrollYProgress } = useScroll({ target: parallaxRef, offset: ["start start", "end start"] });
-  const heroY = useTransform(scrollYProgress, [0, 1], [0, 200]);
+
+  const heroRef = useRef<HTMLElement | null>(null);
+  const techRef = useRef<HTMLElement | null>(null);
+  const futureRef = useRef<HTMLElement | null>(null);
+
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  const { scrollYProgress: techProgress } = useScroll({
+    target: techRef,
+    offset: ["start end", "end start"],
+  });
+
+  const { scrollYProgress: futureProgress } = useScroll({
+    target: futureRef,
+    offset: ["start end", "end start"],
+  });
+
+  const heroYRaw = useTransform(heroProgress, [0, 1], [0, 60]);
+  const techYRaw = useTransform(techProgress, [0, 1], [-24, 24]);
+  const futureYRaw = useTransform(futureProgress, [0, 1], [-22, 22]);
+
+  const heroY = useSpring(heroYRaw, parallaxSpring);
+  const techY = useSpring(techYRaw, parallaxSpring);
+  const futureY = useSpring(futureYRaw, parallaxSpring);
 
   const [showBoot, setShowBoot] = useState(false);
 
+  // Exibe a animação de boot apenas uma vez por sessão
   useEffect(() => {
     const key = "insideeduc_booted";
+
     if (!sessionStorage.getItem(key)) {
       setShowBoot(true);
       sessionStorage.setItem(key, "1");
@@ -112,147 +247,190 @@ export default function HomePage() {
 
   return (
     <PageLayout>
-      {showBoot && <BootOverlay />}
+      {showBoot && <BootOverlay onComplete={() => setShowBoot(false)} />}
 
-      {/* ===== HERO ===== */}
-      <section ref={parallaxRef} className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        <motion.div className="absolute inset-0" style={{ y: heroY }}>
-          <img src={heroBg} alt="" className="w-full h-full object-cover" width={1920} height={1080} />
-          <div className="absolute inset-0 bg-background/70" />
-        </motion.div>
+      <section
+        ref={heroRef}
+        className="relative flex min-h-[82svh] items-center justify-center overflow-hidden bg-background sm:min-h-[86svh]"
+      >
+        <div className="absolute inset-0 overflow-hidden bg-background">
+          <motion.div
+            style={{ y: heroY }}
+            className="absolute inset-[-10%] transform-gpu will-change-transform"
+          >
+            <img
+              src={heroBg}
+              alt=""
+              width={1920}
+              height={1080}
+              decoding="async"
+              className="h-full w-full scale-110 object-cover opacity-50 blur-[1px] saturate-75"
+              style={heroImageMask}
+            />
+          </motion.div>
+
+          <ImageAtmosphere variant="hero" />
+        </div>
 
         <CircuitLines />
 
         <motion.div
-          animate={{ scale: [1, 1.3, 1], opacity: [0.1, 0.3, 0.1] }}
-          transition={{ duration: 4, repeat: Infinity }}
-          className="absolute top-1/4 right-1/4 w-96 h-96 rounded-full bg-primary/20 blur-[120px]"
+          animate={{
+            scale: [1, 1.15, 1],
+            opacity: [0.06, 0.16, 0.06],
+          }}
+          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute right-1/4 top-1/4 h-96 w-96 transform-gpu rounded-full bg-primary/20 blur-[120px]"
         />
+
         <motion.div
-          animate={{ scale: [1.2, 1, 1.2], opacity: [0.1, 0.25, 0.1] }}
-          transition={{ duration: 5, repeat: Infinity }}
-          className="absolute bottom-1/4 left-1/4 w-80 h-80 rounded-full bg-primary/15 blur-[100px]"
+          animate={{
+            scale: [1.1, 1, 1.1],
+            opacity: [0.05, 0.14, 0.05],
+          }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute bottom-1/4 left-1/4 h-80 w-80 transform-gpu rounded-full bg-primary/15 blur-[100px]"
         />
 
-        <div className="absolute top-8 left-8 w-16 h-16 border-l-2 border-t-2 border-primary/30 rounded-tl-lg" />
-        <div className="absolute top-8 right-8 w-16 h-16 border-r-2 border-t-2 border-primary/30 rounded-tr-lg" />
-        <div className="absolute bottom-8 left-8 w-16 h-16 border-l-2 border-b-2 border-primary/30 rounded-bl-lg" />
-        <div className="absolute bottom-8 right-8 w-16 h-16 border-r-2 border-b-2 border-primary/30 rounded-br-lg" />
+        <div className="pointer-events-none absolute left-5 top-5 h-10 w-10 rounded-tl-lg border-l border-t border-primary/20 sm:left-8 sm:top-8 sm:h-12 sm:w-12" />
+        <div className="pointer-events-none absolute right-5 top-5 h-10 w-10 rounded-tr-lg border-r border-t border-primary/20 sm:right-8 sm:top-8 sm:h-12 sm:w-12" />
+        <div className="pointer-events-none absolute bottom-5 left-5 h-10 w-10 rounded-bl-lg border-b border-l border-primary/20 sm:bottom-8 sm:left-8 sm:h-12 sm:w-12" />
+        <div className="pointer-events-none absolute bottom-5 right-5 h-10 w-10 rounded-br-lg border-b border-r border-primary/20 sm:bottom-8 sm:right-8 sm:h-12 sm:w-12" />
 
-        <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
-
-          <motion.h1
-            initial={{ opacity: 0, y: 40 }}
+        <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center px-6 pb-16 pt-24 text-center">
+          <motion.span
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-4xl sm:text-6xl lg:text-8xl font-heading font-bold leading-[1.05] mb-6"
+            transition={{ ...smoothTransition, delay: 0.1 }}
+            className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-primary/25 bg-primary/10 px-4 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary backdrop-blur-sm"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(0,191,99,0.85)]" />
+            Soluções Educacionais
+          </motion.span>
+
+          {/* O TypewriterText já renderiza "Transformando a ...", evitando duplicar o texto */}
+          <motion.h1
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ...smoothTransition, delay: 0.2 }}
+            className="mb-5 min-h-[2.25em] max-w-4xl text-balance text-4xl font-heading font-bold leading-[1.08] tracking-tight text-foreground drop-shadow-sm sm:text-5xl md:text-6xl lg:text-[4.5rem]"
           >
             <TypewriterText />
           </motion.h1>
 
+          <motion.div
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            transition={{ ...smoothTransition, delay: 0.35 }}
+            className="mb-5 h-px w-20 bg-gradient-to-r from-transparent via-primary/70 to-transparent"
+          />
+
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-12 leading-relaxed"
+            transition={{ ...smoothTransition, delay: 0.4 }}
+            className="mb-8 max-w-[38rem] text-balance text-base leading-[1.7] text-foreground/75 drop-shadow-sm sm:text-lg"
           >
-            Onde tecnologia e educação convergem para criar experiências de aprendizado que transcendem o convencional e moldam os líderes de amanhã.
+            Onde tecnologia e educação convergem para criar experiências de
+            aprendizado que transcendem o convencional e moldam os líderes de
+            amanhã.
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-            className="flex flex-col sm:flex-row gap-4 justify-center"
+            transition={{ ...smoothTransition, delay: 0.55 }}
+            className="flex w-full flex-col items-center justify-center gap-3.5 sm:w-auto sm:flex-row sm:gap-4"
           >
-            <button
+            <motion.button
+              whileHover={{ y: -2, scale: 1.015 }}
+              whileTap={{ scale: 0.985 }}
+              transition={hoverTransition}
               onClick={() => navigate("/solucoes")}
-              className="group relative inline-flex items-center gap-2 px-8 py-4 rounded-xl gradient-green font-bold text-foreground transition-all duration-300 hover:scale-105 box-glow hover:box-glow-strong overflow-hidden"
+              className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl border border-primary/40 gradient-green px-7 py-3.5 text-sm font-semibold text-foreground shadow-[0_10px_28px_rgba(0,191,99,0.28)] transition-shadow duration-300 hover:shadow-[0_14px_34px_rgba(0,191,99,0.4)] sm:w-auto sm:px-8 sm:text-base"
             >
               <span className="relative z-10 flex items-center gap-2">
                 Conheça nossas soluções
-                <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 sm:h-5 sm:w-5" />
               </span>
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-foreground/10 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700" />
-            </button>
-            <a
-              href={CONTACT_MAILTO}
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-xl border-2 border-primary/40 font-bold text-primary backdrop-blur-sm transition-all duration-300 hover:bg-primary/10 hover:border-primary/60 hover:scale-105"
+
+              <div className="absolute inset-0 translate-x-[-200%] bg-gradient-to-r from-transparent via-foreground/15 to-transparent transition-transform duration-700 group-hover:translate-x-[200%]" />
+            </motion.button>
+
+            <motion.button
+              whileHover={{ y: -2, scale: 1.015 }}
+              whileTap={{ scale: 0.985 }}
+              transition={hoverTransition}
+              onClick={() => navigate("/falar-conosco")}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-foreground/15 bg-background/40 px-7 py-3.5 text-sm font-semibold text-foreground backdrop-blur-md transition-colors duration-300 hover:border-primary/50 hover:bg-primary/10 hover:text-primary sm:w-auto sm:px-8 sm:text-base"
             >
               Fale conosco
-            </a>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.9 }}
-            className="mt-20 grid grid-cols-3 gap-8 max-w-2xl mx-auto"
-          >
-            {[
-              { icon: Cpu, value: 10000, suffix: "+", label: "Alunos" },
-              { icon: Layers, value: 50, suffix: "+", label: "Projetos" },
-              { icon: Globe, value: 98, suffix: "%", label: "Satisfação" },
-            ].map((s) => (
-              <motion.div
-                key={s.label}
-                whileHover={{ scale: 1.05 }}
-                className="text-center p-4 rounded-xl border border-primary/10 bg-background/30 backdrop-blur-sm"
-              >
-                <s.icon className="w-5 h-5 text-primary mx-auto mb-2" />
-                <div className="text-2xl sm:text-3xl font-heading font-bold text-primary text-glow">
-                  <AnimatedCounter end={s.value} suffix={s.suffix} />
-                </div>
-                <div className="text-xs text-muted-foreground mt-1 font-mono uppercase tracking-wider">{s.label}</div>
-              </motion.div>
-            ))}
+            </motion.button>
           </motion.div>
         </div>
 
         <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 1.5, repeat: Infinity }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
+          animate={{ y: [0, 6, 0], opacity: [0.4, 0.85, 0.4] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute bottom-5 left-1/2 z-10 -translate-x-1/2"
         >
-          <ChevronDown className="w-6 h-6 text-primary/60" />
+          <ChevronDown className="h-5 w-5 text-primary/70" />
         </motion.div>
-        <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-background to-transparent" />
       </section>
 
-      {/* ===== FEATURES SECTION ===== */}
-      <section className="relative py-24 px-6 overflow-hidden">
+      <section className="relative overflow-hidden bg-background px-6 py-12 sm:py-14 lg:py-16">
         <div className="absolute inset-0 grid-pattern opacity-5" />
-        <div className="max-w-6xl mx-auto">
+
+        <div className="relative mx-auto max-w-6xl">
           <AnimatedSection>
-            <div className="text-center mb-16">
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/5 text-xs font-mono text-primary mb-4">
-                <Sparkles className="w-3 h-3" /> O QUE NOS DIFERENCIA
-              </span>
-              <h2 className="text-3xl sm:text-5xl font-heading font-bold mb-4">
-                O futuro da educação<br />
+            <div className="mb-8 text-center sm:mb-10">
+              <h2 className="mb-3 text-3xl font-heading font-bold sm:text-5xl">
+                O futuro da educação
+                <br />
                 <span className="text-primary text-glow">começa aqui</span>
               </h2>
-              <p className="text-muted-foreground max-w-xl mx-auto">
-                Combinamos inteligência artificial, design thinking e pedagogia moderna para criar experiências de aprendizado únicas.
+
+              <p className="mx-auto max-w-xl text-muted-foreground">
+                Combinamos inteligência artificial, design thinking e
+                pedagogia moderna para criar experiências de aprendizado
+                únicas.
               </p>
             </div>
           </AnimatedSection>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {features.map((f, i) => (
-              <AnimatedSection key={f.title} delay={i * 0.1}>
+          <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
+            {features.map((feature, index) => (
+              <AnimatedSection key={feature.title} delay={index * 0.08}>
                 <motion.div
-                  whileHover={{ scale: 1.02, y: -4 }}
-                  className="group relative p-6 rounded-2xl gradient-card hover:border-primary/40 transition-all duration-500 overflow-hidden"
+                  whileHover={{
+                    y: -9,
+                    scale: 1.025,
+                    boxShadow: "0px 18px 40px rgba(0, 191, 99, 0.16)",
+                    borderColor: "rgba(0, 191, 99, 0.55)",
+                  }}
+                  whileTap={{
+                    scale: 0.985,
+                    y: -3,
+                    boxShadow: "0px 12px 28px rgba(0, 191, 99, 0.2)",
+                  }}
+                  transition={cardTransition}
+                  className="group relative h-full cursor-pointer overflow-hidden rounded-2xl border border-transparent gradient-card p-6"
                 >
-                  <div className="absolute top-0 right-0 w-40 h-40 bg-primary/5 rounded-full blur-[60px] group-hover:bg-primary/10 transition-all" />
+                  <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-primary/5 blur-[60px] transition-colors duration-500 group-hover:bg-primary/10" />
+
                   <div className="relative z-10 flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl gradient-green flex items-center justify-center flex-shrink-0 box-glow group-hover:box-glow-strong transition-all">
-                      <f.icon className="w-6 h-6 text-foreground" />
+                    <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl gradient-green box-glow transition-shadow duration-300 group-hover:box-glow-strong">
+                      <feature.icon className="h-6 w-6 text-foreground" />
                     </div>
+
                     <div>
-                      <h3 className="text-lg font-heading font-bold mb-2 group-hover:text-primary transition-colors">{f.title}</h3>
-                      <p className="text-sm text-muted-foreground leading-relaxed">{f.description}</p>
+                      <h3 className="mb-2 font-heading text-lg font-bold transition-colors duration-300 group-hover:text-primary">
+                        {feature.title}
+                      </h3>
+
+                      <p className="text-justify text-sm leading-relaxed text-muted-foreground">
+                        {feature.description}
+                      </p>
                     </div>
                   </div>
                 </motion.div>
@@ -262,50 +440,90 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ===== TECH + EDUCATION PARALLAX ===== */}
-      <section className="relative py-32 overflow-hidden">
-        <div className="absolute inset-0">
-          <img src={sectionTech} alt="" className="w-full h-full object-cover" loading="lazy" width={1920} height={800} />
-          <div className="absolute inset-0 bg-background/80" />
+      <section
+        ref={techRef}
+        className="relative isolate overflow-hidden bg-background py-12 sm:py-16"
+      >
+        <div className="absolute inset-0 -z-10 overflow-hidden bg-background">
+          <motion.div
+            style={{ y: techY }}
+            className="absolute inset-[-10%] transform-gpu will-change-transform"
+          >
+            <img
+              src={sectionTech}
+              alt=""
+              width={1920}
+              height={800}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full scale-110 object-cover opacity-45 blur-[1px] saturate-75"
+              style={sectionImageMask}
+            />
+          </motion.div>
+
+          <ImageAtmosphere variant="standard" />
         </div>
-        <div className="relative z-10 max-w-5xl mx-auto px-6">
+
+        <div className="relative z-10 mx-auto max-w-6xl px-6">
           <AnimatedSection>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <div>
-                <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/5 text-xs font-mono text-primary mb-6">
-                  <BrainCircuit className="w-3 h-3" /> TECNOLOGIA & EDUCAÇÃO
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+              <div className="lg:col-span-7">
+                <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-4 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary backdrop-blur-sm">
+                  <BrainCircuit className="h-3.5 w-3.5" />
+                  Tecnologia & Educação
                 </span>
-                <h2 className="text-3xl sm:text-5xl font-heading font-bold mb-6 leading-tight">
+
+                <h2 className="mb-4 text-balance text-3xl font-heading font-bold leading-[1.12] tracking-tight text-foreground sm:text-4xl xl:text-[2.65rem]">
                   A tecnologia é a ponte entre o{" "}
-                  <span className="text-primary text-glow">presente e o futuro</span>
+                  <span className="text-primary">presente e o futuro</span>
                 </h2>
-                <p className="text-muted-foreground leading-relaxed mb-6">
-                  Vivemos em uma era onde a inteligência artificial, a realidade virtual e o big data estão revolucionando 
-                  cada aspecto da nossa vida. A educação não pode ficar para trás. Na Inside Educ, acreditamos que o 
-                  aprendizado do futuro é imersivo, personalizado e acessível a todos.
-                </p>
-                <p className="text-muted-foreground leading-relaxed">
-                  Nossos projetos conectam salas de aula físicas e digitais, criando ecossistemas de aprendizado que 
-                  preparam estudantes para carreiras que ainda nem existem. Porque o futuro não espera — e nós também não.
-                </p>
+
+                <div className="mb-5 h-0.5 w-16 rounded-full bg-gradient-to-r from-primary to-transparent" />
+
+                <div className="space-y-3.5 text-[15px] leading-[1.75] text-foreground/80 sm:text-base">
+                  <p className="hyphens-auto text-justify">
+                    A tecnologia está transformando a maneira como acessamos informações, desenvolvemos habilidades e compartilhamos conhecimento. Na educação, ferramentas digitais, plataformas interativas e novas metodologias estão ampliando as possibilidades de ensino e aprendizagem, tornando os processos mais dinâmicos, conectados e eficientes.
+                  </p>
+
+                  <p className="hyphens-auto text-justify">
+                    A integração entre tecnologia e educação permite criar novos ambientes de aprendizagem, desenvolver recursos digitais e explorar diferentes formas de transmitir conhecimento. Afinal, aprender também é acompanhar as mudanças do mundo e descobrir novas possibilidades por meio da tecnologia.
+                  </p>
+                </div>
               </div>
-              <div className="grid grid-cols-1 gap-4">
-                {pillars.map((p, i) => (
+
+              <div className="grid grid-cols-1 gap-3.5 lg:col-span-5 lg:gap-4">
+                {pillars.map((pillar, index) => (
                   <motion.div
-                    key={p.label}
-                    initial={{ opacity: 0, x: 40 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.15, duration: 0.5 }}
-                    viewport={{ once: true }}
-                    whileHover={{ x: 8 }}
-                    className="flex items-start gap-4 p-4 rounded-xl border border-primary/10 bg-background/40 backdrop-blur-sm hover:border-primary/30 transition-all"
+                    key={pillar.label}
+                    whileHover={{
+                      y: -4,
+                      borderColor: "rgba(0, 191, 99, 0.45)",
+                      boxShadow: "0px 14px 32px rgba(0, 0, 0, 0.28)",
+                    }}
+                    whileTap={{ scale: 0.99 }}
+                    transition={cardTransition}
+                    className="group relative flex cursor-pointer items-center gap-5 overflow-hidden rounded-2xl border border-foreground/10 bg-background/50 p-4 shadow-[0_8px_24px_rgba(0,0,0,0.18)] backdrop-blur-md transition-colors duration-300 hover:bg-background/65 sm:p-5"
                   >
-                    <div className="w-10 h-10 rounded-lg gradient-green flex items-center justify-center flex-shrink-0 box-glow">
-                      <p.icon className="w-5 h-5 text-foreground" />
+                    <div className="absolute inset-y-4 left-0 w-[3px] rounded-r-full bg-primary/0 transition-colors duration-300 group-hover:bg-primary" />
+
+                    <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/15 text-primary transition-all duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-foreground">
+                      <pillar.icon className="h-5 w-5" />
                     </div>
-                    <div>
-                      <h4 className="font-heading font-bold text-sm mb-1">{p.label}</h4>
-                      <p className="text-xs text-muted-foreground">{p.text}</p>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-1 flex items-center justify-between gap-3">
+                        <h4 className="font-heading text-base font-bold tracking-tight text-foreground transition-colors duration-300 group-hover:text-primary">
+                          {pillar.label}
+                        </h4>
+
+                        <span className="font-mono text-[11px] font-medium tracking-widest text-primary/60 transition-colors duration-300 group-hover:text-primary">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                      </div>
+
+                      <p className="text-sm leading-relaxed text-foreground/75">
+                        {pillar.text}
+                      </p>
                     </div>
                   </motion.div>
                 ))}
@@ -315,62 +533,99 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ===== FUTURE / CTA SECTION ===== */}
-      <section className="relative py-32 overflow-hidden">
-        <div className="absolute inset-0">
-          <img src={sectionFuture} alt="" className="w-full h-full object-cover opacity-30" loading="lazy" width={1920} height={800} />
-          <div className="absolute inset-0 bg-background/60" />
+      <section
+        ref={futureRef}
+        className="relative isolate overflow-hidden bg-background py-12 sm:py-16"
+      >
+        <div className="absolute inset-0 -z-10 overflow-hidden bg-background">
+          <motion.div
+            style={{ y: futureY }}
+            className="absolute inset-[-10%] transform-gpu will-change-transform"
+          >
+            <img
+              src={sectionFuture}
+              alt=""
+              width={1920}
+              height={800}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full scale-110 object-cover opacity-45 blur-[1px] saturate-75"
+              style={sectionImageMask}
+            />
+          </motion.div>
+
+          <ImageAtmosphere variant="future" />
         </div>
-        <div className="relative z-10 max-w-4xl mx-auto px-6 text-center">
+
+        <div className="relative z-10 mx-auto max-w-5xl px-6">
           <AnimatedSection>
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              whileInView={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.6 }}
-              viewport={{ once: true }}
-            >
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/5 text-xs font-mono text-primary mb-6">
-                <Rocket className="w-3 h-3" /> PREPARE-SE PARA O AMANHÃ
+            <div className="flex flex-col items-center text-center">
+              <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-4 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary backdrop-blur-sm">
+                <Rocket className="h-3.5 w-3.5" />
+                Visão de Futuro
               </span>
-              <h2 className="text-3xl sm:text-5xl lg:text-6xl font-heading font-bold mb-6 leading-tight">
-                O amanhã pertence a quem{" "}
-                <span className="text-primary text-glow">aprende hoje</span>
+
+              <h2 className="mb-4 max-w-4xl text-balance text-3xl font-heading font-bold leading-[1.12] tracking-tight text-foreground drop-shadow-sm sm:text-4xl md:text-5xl lg:text-[3.5rem]">
+                O amanhã pertence a quem
+                <br className="hidden sm:block" />{" "}
+                <span className="text-primary">
+                  entende a urgência do hoje
+                </span>
               </h2>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8 leading-relaxed">
-                A cada dia surgem novas profissões, novas linguagens, novas formas de pensar. 
-                A Inside Educ prepara você e sua instituição para navegar nesse novo mundo com 
-                confiança, criatividade e competência técnica.
+
+              <div className="mb-5 h-px w-20 bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
+
+              <p className="mb-7 max-w-[39rem] text-balance text-base leading-[1.7] text-foreground/75 drop-shadow-sm sm:text-lg">
+                A cada dia surgem novas profissões, novas linguagens, novas
+                formas de pensar. A Inside Educ prepara você e sua instituição
+                para navegar nesse novo mundo com confiança, criatividade e
+                competência técnica.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <button
+
+              <div className="flex w-full flex-col items-center justify-center gap-3.5 sm:w-auto sm:flex-row sm:gap-4">
+                <motion.button
+                  whileHover={{ y: -2, scale: 1.015 }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={hoverTransition}
                   onClick={() => navigate("/sobre")}
-                  className="group inline-flex items-center gap-2 px-8 py-4 rounded-xl gradient-green font-bold text-foreground transition-all duration-300 hover:scale-105 box-glow hover:box-glow-strong"
+                  className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl border border-primary/40 gradient-green px-7 py-3.5 text-sm font-semibold text-foreground shadow-[0_10px_28px_rgba(0,191,99,0.28)] transition-shadow duration-300 hover:shadow-[0_14px_34px_rgba(0,191,99,0.4)] sm:w-auto sm:px-8 sm:text-base"
                 >
-                  Conheça nossa história
-                  <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                </button>
-                <button
+                  <span className="relative z-10 flex items-center gap-2">
+                    Conheça a Inside Educ
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 sm:h-5 sm:w-5" />
+                  </span>
+
+                  <div className="absolute inset-0 translate-x-[-200%] bg-gradient-to-r from-transparent via-foreground/15 to-transparent transition-transform duration-700 group-hover:translate-x-[200%]" />
+                </motion.button>
+
+                <motion.button
+                  whileHover={{ y: -2, scale: 1.015 }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={hoverTransition}
                   onClick={() => navigate("/projetos")}
-                  className="inline-flex items-center gap-2 px-8 py-4 rounded-xl border-2 border-primary/40 font-bold text-primary transition-all duration-300 hover:bg-primary/10 hover:border-primary/60 hover:scale-105"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-foreground/15 bg-background/40 px-7 py-3.5 text-sm font-semibold text-foreground backdrop-blur-md transition-colors duration-300 hover:border-primary/50 hover:bg-primary/10 hover:text-primary sm:w-auto sm:px-8 sm:text-base"
                 >
                   Ver projetos
-                </button>
+                </motion.button>
               </div>
-            </motion.div>
+            </div>
           </AnimatedSection>
         </div>
       </section>
 
-      {/* ===== QUOTE SECTION ===== */}
-      <section className="py-20 px-6">
-        <div className="max-w-3xl mx-auto text-center">
+      <section className="relative overflow-hidden bg-background px-6 py-10 sm:py-12">
+        <div className="relative mx-auto max-w-3xl text-center">
           <AnimatedSection>
-            <div className="relative p-10 rounded-2xl gradient-card">
-              <div className="absolute -top-4 left-1/2 -translate-x-1/2 text-6xl text-primary/20 font-heading">"</div>
-              <blockquote className="text-xl sm:text-2xl font-heading font-medium leading-relaxed mb-4 italic">
-                A educação é a arma mais poderosa que você pode usar para mudar o mundo.
+            <div className="relative rounded-2xl gradient-card p-7 sm:p-9">
+              <blockquote className="mb-4 text-xl font-heading font-medium italic leading-relaxed sm:text-2xl">
+                Produzir tecnologia qualquer um pode fazer. Ensinar a usar e
+                trazer isso de acordo com as diversas realidades brasileiras é
+                algo que só a Inside Educ está disposta a fazer.
               </blockquote>
-              <p className="text-sm text-primary font-mono">— Nelson Mandela</p>
+
+              <p className="font-mono text-sm text-primary">
+                — Carlos Lima e Rayana Cardoso, CTO e CEO da Inside Educ
+              </p>
             </div>
           </AnimatedSection>
         </div>
